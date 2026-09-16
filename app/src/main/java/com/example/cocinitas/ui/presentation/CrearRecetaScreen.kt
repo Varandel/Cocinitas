@@ -276,46 +276,12 @@ fun CrearRecetaScreen(
             }
 
             listaPasos.forEachIndexed { index, paso ->
-                var dragOffset by remember { mutableStateOf(0f) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Reordenar arrastrando",
-                        modifier = Modifier
-                            .pointerInput(paso) { // Localizar el elemento que se mueve
-                                detectDragGestures(
-                                    onDrag = { change, dragAmount ->
-                                        change.consume()
-                                        dragOffset += dragAmount.y
-                                        val actualIdx = listaPasos.indexOf(paso)
-                                        if (actualIdx != -1) {
-                                            if (dragOffset > 50f && actualIdx < listaPasos.lastIndex) {
-                                                val temp = listaPasos[actualIdx]
-                                                listaPasos[actualIdx] = listaPasos[actualIdx + 1]
-                                                listaPasos[actualIdx + 1] = temp
-                                                dragOffset -= 50f
-                                            } else if (dragOffset < -50f && actualIdx > 0) {
-                                                val temp = listaPasos[actualIdx]
-                                                listaPasos[actualIdx] = listaPasos[actualIdx - 1]
-                                                listaPasos[actualIdx - 1] = temp
-                                                dragOffset += 50f
-                                            }
-                                        }
-                                    },
-                                    onDragEnd = { dragOffset = 0f },
-                                    onDragCancel = { dragOffset = 0f }
-                                )
-                            }
-                            .padding(end = 12.dp)
+                key(paso) {
+                    ItemPasoReordenable(
+                        paso = paso,
+                        index = index,
+                        listaPasos = listaPasos
                     )
-                    Text("${index + 1}. $paso", modifier = Modifier.weight(1f))
-                    IconButton(onClick = { listaPasos.remove(paso) }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.error)
-                    }
                 }
             }
 

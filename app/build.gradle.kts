@@ -4,6 +4,21 @@ plugins {
     kotlin("plugin.serialization") version "2.2.10"
 }
 
+
+// Define aquí la versión base o léela de una variable de entorno/propiedad
+val appVersionName = "2.3.0" // o puedes leerla de System.getenv("RELEASE_TAG") ?: "1.0.0"
+
+fun calculateVersionCode(versionName: String): Int {
+    val cleanVersion = versionName.removePrefix("v").trim()
+    val parts = cleanVersion.split(".").map { it.toIntOrNull() ?: 0 }
+
+    val major = parts.getOrElse(0) { 0 }
+    val minor = parts.getOrElse(1) { 0 }
+    val patch = parts.getOrElse(2) { 0 }
+
+    return (major * 10000) + (minor * 100) + patch
+}
+
 android {
     namespace = "com.example.cocinitas"
     compileSdk {
@@ -14,8 +29,8 @@ android {
         applicationId = "com.example.cocinitas"
         minSdk = 23
         targetSdk = 37
-        versionCode = 3
-        versionName = "2.2"
+        versionCode = calculateVersionCode(appVersionName)
+        versionName = appVersionName.removePrefix("v")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -54,4 +69,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("androidx.compose.material:material-icons-extended")
+
 }
