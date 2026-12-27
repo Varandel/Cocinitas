@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cocinitas.data.Receta
 import com.example.cocinitas.data.TipoComida
+import com.example.cocinitas.data.formatearDuracion
 import com.example.cocinitas.data.formatearMedida
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -191,8 +192,8 @@ fun RecetaItemCard(receta: Receta) {
                     )
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Tipos de Comida (puede tener múltiples asignados)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Tipos de Comida y Duración
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         receta.tiposComida.forEach { tipo ->
                             SuggestionChip(
                                 onClick = {},
@@ -200,6 +201,12 @@ fun RecetaItemCard(receta: Receta) {
                                 colors = SuggestionChipDefaults.suggestionChipColors(
                                     containerColor = if (tipo == TipoComida.Comida) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer
                                 )
+                            )
+                        }
+                        receta.duracion?.let { dur ->
+                            SuggestionChip(
+                                onClick = {},
+                                label = { Text("⏱️ ${formatearDuracion(dur)}", fontWeight = FontWeight.SemiBold) }
                             )
                         }
                     }

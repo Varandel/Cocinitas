@@ -82,7 +82,9 @@ class MainActivity : ComponentActivity() {
     // 3. Desregistrar el receiver al destruir la actividad para evitar memory leaks
     override fun onDestroy() {
         super.onDestroy()
-        unregisterReceiver(onDownloadComplete)
+        if (::onDownloadComplete.isInitialized) {
+            unregisterReceiver(onDownloadComplete)
+        }
     }
 
     // 4. Lógica de descarga e instalación
@@ -194,9 +196,9 @@ class MainActivity : ComponentActivity() {
                     val response = connection.inputStream.bufferedReader().use { it.readText() }
                     val jsonObject = JSONObject(response)
 
-                    // 2. Extraemos el tag_name (ej: "v2") y sacamos solo el número (2)
+                    // 2. Extraemos el tag_name (ej: "v2.3.0") y calculamos su versionCode equivalente
                     val tagName = jsonObject.getString("tag_name")
-                    val versionRemota = tagName.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0
+                    val versionRemota = calcularVersionCodeDesdeTag(tagName)
 
                     // 3. Obtenemos el versionCode actual de nuestra app instalada
                     val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -217,13 +219,24 @@ class MainActivity : ComponentActivity() {
                     if (versionRemota > versionActual) {
                         // 5. Buscamos el archivo APK en el array "assets"
                         val assets = jsonObject.getJSONArray("assets")
-                        if (assets.length() > 0) {
-                            val apkUrl = assets.getJSONObject(0).getString("browser_download_url")
+                        var apkUrl: String? = null
 
+                        for (i in 0 until assets.length()) {
+                            val asset = assets.getJSONObject(i)
+                            val downloadUrl = asset.optString("browser_download_url", "")
+                            if (downloadUrl.endsWith(".apk", ignoreCase = true)) {
+                                apkUrl = downloadUrl
+                                break
+                            }
+                        }
+
+                        if (apkUrl != null) {
                             // 6. Volvemos al hilo principal para invocar a la interfaz de usuario
                             withContext(Dispatchers.Main) {
                                 descargarYActualizarApk(apkUrl)
                             }
+                        } else {
+                            Log.e("Actualizaciones", "No se encontró ningún archivo APK en el release")
                         }
                     } else {
                         Log.d("Actualizaciones", "La app está en la última versión")
@@ -234,5 +247,14 @@ class MainActivity : ComponentActivity() {
                 Log.e("Actualizaciones", "Error al comprobar actualizaciones: ${e.message}")
             }
         }
+    }
+
+    private fun calcularVersionCodeDesdeTag(tag: String): Int {
+        val cleanTag = tag.removePrefix("v").trim()
+        val parts = cleanTag.split(".").map { it.toIntOrNull() ?: 0 }
+        val major = parts.getOrElse(0) { 0 }
+        val minor = parts.getOrElse(1) { 0 }
+        val patch = parts.getOrElse(2) { 0 }
+        return (major * 10000) + (minor * 100) + patch
     }
 }

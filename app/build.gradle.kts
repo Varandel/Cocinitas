@@ -6,7 +6,7 @@ plugins {
 
 
 // Define aquí la versión base o léela de una variable de entorno/propiedad
-val appVersionName = "2.3.0" // o puedes leerla de System.getenv("RELEASE_TAG") ?: "1.0.0"
+val appVersionName = "2.4.0"
 
 fun calculateVersionCode(versionName: String): Int {
     val cleanVersion = versionName.removePrefix("v").trim()
@@ -21,14 +21,12 @@ fun calculateVersionCode(versionName: String): Int {
 
 android {
     namespace = "com.example.cocinitas"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.cocinitas"
         minSdk = 23
-        targetSdk = 37
+        targetSdk = 35
         versionCode = calculateVersionCode(appVersionName)
         versionName = appVersionName.removePrefix("v")
 
@@ -37,9 +35,8 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
     compileOptions {

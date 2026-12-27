@@ -34,40 +34,34 @@ fun EnrutadorPrincipal(viewModel: RecetasViewModel, modifier: Modifier = Modifie
 
     Box(modifier = modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.chill_cooking), // ⚠️ CAMBIA ESTO por el nombre de tu foto
+            painter = painterResource(id = R.drawable.chill_cooking),
             contentDescription = "Fondo del menú principal",
-            // Recorta la imagen para que llene toda la pantalla sin deformarse
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
 
-        // 2. Velo semitransparente para reducir el peso visual del fondo
+        // Velo semitransparente
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    // Usa negro con alfa para fondos claros, o blanco para fondos oscuros
-                    Color.White.copy(alpha = 0.15f)
-                )
+                .background(Color.White.copy(alpha = 0.15f))
         )
 
         when (pantallaActual) {
             Pantalla.INICIO -> {
                 PantallaInicio(
-                        onNavegarCrear = { pantallaActual = Pantalla.CREAR },
-                        onNavegarConsultar = { pantallaActual = Pantalla.CONSULTAR },
-                        onNavegarModificar = { pantallaActual = Pantalla.SELECCIONAR_MODIFICAR },
-                        onNavegarEliminar = { pantallaActual = Pantalla.ELIMINAR },
-                        modifier = modifier
+                    onNavegarCrear = { pantallaActual = Pantalla.CREAR },
+                    onNavegarConsultar = { pantallaActual = Pantalla.CONSULTAR },
+                    onNavegarModificar = { pantallaActual = Pantalla.SELECCIONAR_MODIFICAR },
+                    onNavegarEliminar = { pantallaActual = Pantalla.ELIMINAR }
                 )
             }
 
             Pantalla.CREAR -> {
-                CardTranslucida{
+                CardTranslucida {
                     CrearRecetaScreen(
                         viewModel = viewModel,
-                        onVolver = { pantallaActual = Pantalla.INICIO },
-                        modifier = modifier
+                        onVolver = { pantallaActual = Pantalla.INICIO }
                     )
                 }
             }
@@ -76,8 +70,7 @@ fun EnrutadorPrincipal(viewModel: RecetasViewModel, modifier: Modifier = Modifie
                 CardTranslucida {
                     ConsultarRecetasScreen(
                         viewModel = viewModel,
-                        onVolver = { pantallaActual = Pantalla.INICIO },
-                        modifier = modifier
+                        onVolver = { pantallaActual = Pantalla.INICIO }
                     )
                 }
             }
@@ -91,8 +84,7 @@ fun EnrutadorPrincipal(viewModel: RecetasViewModel, modifier: Modifier = Modifie
                             recetaAEditar = receta
                             pantallaActual = Pantalla.MODIFICAR_FORMULARIO
                         },
-                        onVolver = { pantallaActual = Pantalla.INICIO },
-                        modifier = modifier
+                        onVolver = { pantallaActual = Pantalla.INICIO }
                     )
                 }
             }
@@ -106,8 +98,7 @@ fun EnrutadorPrincipal(viewModel: RecetasViewModel, modifier: Modifier = Modifie
                             onVolver = {
                                 recetaAEditar = null
                                 pantallaActual = Pantalla.INICIO
-                            },
-                            modifier = modifier
+                            }
                         )
                     } ?: run {
                         pantallaActual = Pantalla.INICIO
@@ -121,8 +112,7 @@ fun EnrutadorPrincipal(viewModel: RecetasViewModel, modifier: Modifier = Modifie
                         modo = ModoGestion.ELIMINAR,
                         viewModel = viewModel,
                         onSeleccionarModificar = {},
-                        onVolver = { pantallaActual = Pantalla.INICIO },
-                        modifier = modifier
+                        onVolver = { pantallaActual = Pantalla.INICIO }
                     )
                 }
             }
@@ -195,28 +185,25 @@ fun PantallaInicio(
         ) {
             Text("Eliminar receta", fontSize = 16.sp)
         }
-
     }
 }
-
 
 @Composable
 fun CardTranslucida(
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable BoxScope.() -> Unit
 ) {
     Card(
         modifier = modifier
-            .fillMaxWidth(1f)
-            .padding(16.dp),
+            .fillMaxSize()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
         )
     ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier = Modifier.fillMaxSize(),
             content = content
         )
     }

@@ -1,6 +1,7 @@
 package com.example.cocinitas.ui.presentation
 
 import androidx.lifecycle.ViewModel
+import com.example.cocinitas.data.DuracionReceta
 import com.example.cocinitas.data.Ingrediente
 import com.example.cocinitas.data.Receta
 import com.example.cocinitas.data.TipoComida
@@ -58,7 +59,8 @@ class RecetasViewModel : ViewModel() {
         tipoAlimentos: List<String>,
         pasosReceta: List<String>,
         ingredientes: List<Ingrediente>,
-        tiposComida: List<TipoComida>
+        tiposComida: List<TipoComida>,
+        duracion: DuracionReceta? = null
     ): Boolean {
         val dir = directorioRecetas ?: return false
 
@@ -72,7 +74,8 @@ class RecetasViewModel : ViewModel() {
             tipoAlimentos = tipoAlimentos,
             pasosReceta = pasosReceta,
             ingredientes = ingredientes,
-            tiposComida = tiposComida
+            tiposComida = tiposComida,
+            duracion = duracion
         )
 
         return try {

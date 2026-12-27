@@ -22,11 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.cocinitas.data.DuracionReceta
 import com.example.cocinitas.data.Ingrediente
 import com.example.cocinitas.data.MedidaIngrediente
 import com.example.cocinitas.data.TipoComida
-import com.example.cocinitas.data.formatearMedida
 import com.example.cocinitas.data.UnidadMedida
+import com.example.cocinitas.data.UnidadTiempo
+import com.example.cocinitas.data.formatearMedida
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +41,9 @@ fun CrearRecetaScreen(
 
     var nombreReceta by remember { mutableStateOf("") }
     val tiposComidaSeleccionados = remember { mutableStateListOf<TipoComida>(TipoComida.Comida) }
+
+    var valorDuracion by remember { mutableStateOf("") }
+    var unidadDuracionSeleccionada by remember { mutableStateOf(UnidadTiempo.MINUTOS) }
 
     var textoTipoAlimento by remember { mutableStateOf("") }
     val tiposAlimentos = remember { mutableStateListOf<String>() }
@@ -108,6 +113,38 @@ fun CrearRecetaScreen(
                     },
                     label = { Text("Cena") }
                 )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+            Text("Duración de la receta:", fontWeight = FontWeight.SemiBold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = valorDuracion,
+                    onValueChange = { valorDuracion = it },
+                    label = { Text("Duración") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    colors = textFieldColors
+                )
+
+                Row(
+                    modifier = Modifier.weight(1.5f),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    UnidadTiempo.entries.forEach { unidad ->
+                        FilterChip(
+                            selected = unidadDuracionSeleccionada == unidad,
+                            onClick = { unidadDuracionSeleccionada = unidad },
+                            label = { Text(unidad.abreviatura) }
+                        )
+                    }
+                }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -306,12 +343,16 @@ fun CrearRecetaScreen(
                         return@Button
                     }
 
+                    val cantDuracion = valorDuracion.toDoubleOrNull()
+                    val duracionObj = if (cantDuracion != null) DuracionReceta(cantDuracion, unidadDuracionSeleccionada) else null
+
                     val exito = viewModel.guardarNuevaReceta(
                         nombre = nombreReceta,
                         tipoAlimentos = tiposAlimentos.toList(),
                         pasosReceta = listaPasos.toList(),
                         ingredientes = listaIngredientes.toList(),
-                        tiposComida = tiposComidaSeleccionados.toList()
+                        tiposComida = tiposComidaSeleccionados.toList(),
+                        duracion = duracionObj
                     )
 
                     if (exito) {

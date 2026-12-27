@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.cocinitas.data.Receta
+import com.example.cocinitas.data.formatearDuracion
 
 enum class ModoGestion { MODIFICAR, ELIMINAR }
 
@@ -89,8 +90,9 @@ fun GestionarRecetasScreen(
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.titleMedium
                                 )
+                                val textoDuracion = receta.duracion?.let { " • ⏱️ ${formatearDuracion(it)}" } ?: ""
                                 Text(
-                                    text = "${receta.tiposComida.joinToString { it.name }} • ${receta.ingredientes.size} ingredientes",
+                                    text = "${receta.tiposComida.joinToString { it.name }} • ${receta.ingredientes.size} ingredientes$textoDuracion",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

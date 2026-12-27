@@ -22,12 +22,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.cocinitas.data.DuracionReceta
 import com.example.cocinitas.data.Ingrediente
 import com.example.cocinitas.data.MedidaIngrediente
 import com.example.cocinitas.data.Receta
 import com.example.cocinitas.data.TipoComida
-import com.example.cocinitas.data.formatearMedida
 import com.example.cocinitas.data.UnidadMedida
+import com.example.cocinitas.data.UnidadTiempo
+import com.example.cocinitas.data.formatearMedida
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +43,13 @@ fun ModificarRecetaScreen(
 
     var nombreReceta by remember { mutableStateOf(recetaOriginal.nombre) }
     val tiposComidaSeleccionados = remember { mutableStateListOf<TipoComida>().apply { addAll(recetaOriginal.tiposComida) } }
+
+    var valorDuracion by remember {
+        mutableStateOf(recetaOriginal.duracion?.valor?.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() } ?: "")
+    }
+    var unidadDuracionSeleccionada by remember {
+        mutableStateOf(recetaOriginal.duracion?.unidad ?: UnidadTiempo.MINUTOS)
+    }
 
     var textoTipoAlimento by remember { mutableStateOf("") }
     val tiposAlimentos = remember { mutableStateListOf<String>().apply { addAll(recetaOriginal.tipoAlimentos) } }
@@ -110,6 +119,38 @@ fun ModificarRecetaScreen(
                     },
                     label = { Text("Cena") }
                 )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+            Text("Duración de la receta:", fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = valorDuracion,
+                    onValueChange = { valorDuracion = it },
+                    label = { Text("Duración") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    colors = textFieldColors
+                )
+
+                Row(
+                    modifier = Modifier.weight(1.5f),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    UnidadTiempo.entries.forEach { unidad ->
+                        FilterChip(
+                            selected = unidadDuracionSeleccionada == unidad,
+                            onClick = { unidadDuracionSeleccionada = unidad },
+                            label = { Text(unidad.abreviatura) }
+                        )
+                    }
+                }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -290,12 +331,16 @@ fun ModificarRecetaScreen(
                     if (listaIngredientes.isEmpty()) { Toast.makeText(context, "Añade al menos un ingrediente", Toast.LENGTH_SHORT).show(); return@Button }
                     if (listaPasos.isEmpty()) { Toast.makeText(context, "Añade al menos un paso", Toast.LENGTH_SHORT).show(); return@Button }
 
+                    val cantDuracion = valorDuracion.toDoubleOrNull()
+                    val duracionObj = if (cantDuracion != null) DuracionReceta(cantDuracion, unidadDuracionSeleccionada) else null
+
                     val recetaActualizada = recetaOriginal.copy(
                         nombre = nombreReceta.trim(),
                         tipoAlimentos = tiposAlimentos.toList(),
                         pasosReceta = listaPasos.toList(),
                         ingredientes = listaIngredientes.toList(),
-                        tiposComida = tiposComidaSeleccionados.toList()
+                        tiposComida = tiposComidaSeleccionados.toList(),
+                        duracion = duracionObj
                     )
 
                     val exito = viewModel.modificarReceta(recetaOriginal.nombre, recetaActualizada)

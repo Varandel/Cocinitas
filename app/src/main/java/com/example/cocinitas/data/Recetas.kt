@@ -8,6 +8,18 @@ enum class TipoComida {
     @SerialName("Cena") Cena
 }
 
+enum class UnidadTiempo(val abreviatura: String) {
+    @SerialName("mins") MINUTOS("mins"),
+    @SerialName("secs") SEGUNDOS("secs"),
+    @SerialName("hs") HORAS("hs")
+}
+
+@Serializable
+data class DuracionReceta(
+    @SerialName("Valor") val valor: Double? = null,
+    @SerialName("Unidad") val unidad: UnidadTiempo? = null
+)
+
 @Serializable
 data class MedidaIngrediente(
     @SerialName("Volumen (en mL)") val volumenMl: Double? = null,
@@ -19,7 +31,7 @@ data class MedidaIngrediente(
 @Serializable
 data class Ingrediente(
     @SerialName("Nombre") val nombre: String,
-    val medidas: MedidaIngrediente
+    @SerialName("Medidas") val medidas: MedidaIngrediente
 )
 
 @Serializable
@@ -28,7 +40,8 @@ data class Receta(
     @SerialName("Tipo Alimentos") val tipoAlimentos: List<String>,
     @SerialName("Pasos Receta") val pasosReceta: List<String>,
     @SerialName("Ingredientes") val ingredientes: List<Ingrediente>,
-    @SerialName("Tipos Comida") val tiposComida: List<TipoComida>
+    @SerialName("Tipos Comida") val tiposComida: List<TipoComida>,
+    @SerialName("Duración") val duracion: DuracionReceta? = null
 )
 
 enum class UnidadMedida(val label: String) {
@@ -47,4 +60,10 @@ fun formatearMedida(ingrediente: Ingrediente): String {
         m.textoLibre != null -> m.textoLibre
         else -> "Al gusto"
     }
+}
+
+fun formatearDuracion(duracion: DuracionReceta?): String {
+    if (duracion == null || duracion.valor == null || duracion.unidad == null) return "No especificada"
+    val valFormateado = if (duracion.valor % 1.0 == 0.0) duracion.valor.toInt().toString() else duracion.valor.toString()
+    return "$valFormateado ${duracion.unidad.abreviatura}"
 }
